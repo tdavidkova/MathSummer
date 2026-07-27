@@ -1,10 +1,12 @@
 """FastAPI application exposing the ingest -> classify -> generate pipeline."""
 import uuid
+import os
 from io import BytesIO
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from .config import get_settings
 from . import storage
@@ -203,3 +205,9 @@ def generate_docx_from(req: DocxFromRequest):
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         headers=headers,
     )
+
+
+# Mount static files (frontend) - must be last so it doesn't shadow API routes
+static_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+if os.path.exists(static_dir):
+    app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
