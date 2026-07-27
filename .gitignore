@@ -15,3 +15,4 @@ Thumbs.db
 
 # Raw files
 /data/*
+docker test.txt
